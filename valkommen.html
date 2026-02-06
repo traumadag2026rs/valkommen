@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8" />
+<title>Välkommen</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+    color: white;
+    margin: 0;
+    padding: 40px;
+  }
+  .welcome {
+    font-size: 64px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    animation: fade 0.6s ease-in-out;
+  }
+  .list {
+    font-size: 28px;
+    opacity: 0.9;
+  }
+  @keyframes fade {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+</style>
+</head>
+<body>
+
+<div class="welcome" id="welcome">Välkommen!</div>
+<div class="list" id="list"></div>
+
+<script>
+const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTPnb00QnzCbORhHfhY734FtUGvN0aNRrYSLE2DLKd1Qe-TRAo7HU1Wad0eUskzb11BpU4IIeWbbMeb/pub?output=csv";
+
+let lastCount = 0;
+
+async function fetchData() {
+  const res = await fetch(SHEET_URL + "&_=" + Date.now());
+  const text = await res.text();
+  const rows = text.split("\n").slice(1); // skip header
+
+  if (rows.length > lastCount) {
+    const latest = rows[rows.length - 1].split(",");
+    const firstName = latest[latest.length - 2];
+const lastName = latest[latest.length - 1];
+
+
+    document.getElementById("welcome").textContent =
+      `✨ VÄLKOMMEN ${firstName} ${lastName}! ✨`;
+  }
+
+  lastCount = rows.length;
+
+  document.getElementById("list").innerHTML =
+    "<strong>Närvarande:</strong><br>" +
+    rows.slice(-10).reverse().map(r => {
+      const c = r.split(",");
+      return `• ${c[1]} ${c[2]}`;
+    }).join("<br>");
+}
+
+setInterval(fetchData, 5000);
+fetchData();
+</script>
+
+</body>
+</html>
